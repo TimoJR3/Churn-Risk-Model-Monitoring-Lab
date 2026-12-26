@@ -1,18 +1,19 @@
-# Churn Risk & Model Monitoring Lab
+<picture>
+  <source media="(max-width: 640px) and (prefers-reduced-motion: reduce)" srcset="assets/portfolio/churn-mobile.jpg">
+  <source media="(max-width: 640px)" srcset="assets/portfolio/churn-mobile.gif">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/portfolio/churn.jpg">
+  <img alt="Churn Risk &amp; Model Monitoring Lab — прогноз оттока и мониторинг модели" src="assets/portfolio/churn.gif" width="100%">
+</picture>
 
-[![CI](https://github.com/TimoJR3/Churn-Risk-Model-Monitoring-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/TimoJR3/Churn-Risk-Model-Monitoring-Lab/actions/workflows/ci.yml)
+Построил модель риска оттока для сервиса с подпиской. На отложенной выборке
+Random Forest нашёл **35 из 47 ушедших пользователей**. Данные синтетические,
+всего 2 000 пользователей, доля оттока — 11,65%.
 
-Модель риска оттока для подписочного продукта: обучение, API для онлайн- и пакетного скоринга, логирование прогнозов в PostgreSQL и мониторинг дрейфа (PSI). Данные синтетические (2 000 пользователей, доля оттока 11,65 %), поэтому метрики показывают работоспособность пайплайна, а не бизнес-бенчмарк.
-
-**Стек:** Python 3.11, pandas, scikit-learn, FastAPI, PostgreSQL, Streamlit, Docker Compose, pytest, Ruff, GitHub Actions.
+Python · scikit-learn · FastAPI · PostgreSQL · Streamlit
 
 ## Результаты
 
-| Модель | ROC-AUC, 5-fold CV (mean ± std) |
-|---|---|
-| **Random Forest** (выбрана) | **0,845 ± 0,040** |
-| Logistic Regression | 0,844 ± 0,043 |
-| HistGradientBoosting | 0,809 ± 0,032 |
+![Метаданные и метрики модели в дашборде](docs/images/dashboard-model.jpg)
 
 Отложенная выборка (400 пользователей, 47 ушедших), порог 0,5:
 
@@ -20,13 +21,46 @@
 |---|---|---|---|---|
 | 0,841 | 0,745 (35 из 47) | 0,385 | 0,507 | 0,83 |
 
-- Модель находит 3 из 4 уходящих пользователей. Среди отмеченных как «риск» уходят 38,5 % — в 3,3 раза больше базовой доли оттока в выборке (11,75 %). Цена — 56 ложных срабатываний на 400 пользователей.
+<picture>
+  <source media="(max-width: 640px) and (prefers-reduced-motion: reduce)" srcset="assets/portfolio/insight-mobile.jpg">
+  <source media="(max-width: 640px)" srcset="assets/portfolio/insight-mobile.gif">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/portfolio/insight.jpg">
+  <img alt="Модель отнесла 91 пользователя к группе риска. Из них 35 ушли и 56 остались. Ещё 12 ушедших модель пропустила." src="assets/portfolio/insight.gif" width="100%">
+</picture>
+
+Модель отнесла к группе риска **91 пользователя**. Из них **35 ушли и 56 остались**.
+Доля ушедших в этой группе в 3,3 раза выше, чем во всей контрольной выборке
+(38,5% против 11,75%). При выборе порога я бы сравнил стоимость 56 лишних
+контактов с потерями от 12 пропущенных уходов.
+
+### Выбор модели
+
+| Модель | ROC-AUC, 5-fold CV (mean ± std) |
+|---|---|
+| **Random Forest** (выбрана) | **0,845 ± 0,040** |
+| Logistic Regression | 0,844 ± 0,043 |
+| HistGradientBoosting | 0,809 ± 0,032 |
+
 - Главные признаки: `feature_usage_score` (0,18), `activity_score` (0,17), `days_active_last_30` (0,14) — отток определяется вовлечённостью, а не тарифом или страной.
 - PSI между train и validation по всем 13 числовым признакам < 0,1 (статус `stable`, максимум 0,044 у `monthly_fee`): разбиение без перекоса, та же функция PSI работает в API мониторинга.
 
-Источники чисел: [`artifacts/metrics.json`](artifacts/metrics.json), [`artifacts/feature_importance.csv`](artifacts/feature_importance.csv), [`artifacts/psi_train_vs_validation.csv`](artifacts/psi_train_vs_validation.csv). Метрики воспроизводятся командой `python -m app.ml.training`, PSI — `python -m app.monitoring.split_report`.
+<picture>
+  <source media="(max-width: 640px) and (prefers-reduced-motion: reduce)" srcset="assets/portfolio/analysis-mobile.jpg">
+  <source media="(max-width: 640px)" srcset="assets/portfolio/analysis-mobile.gif">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/portfolio/analysis.jpg">
+  <img alt="Каждый из 13 секторов обозначает один числовой признак. Максимальный PSI равен 0,044 у абонентской платы при пороге предупреждения 0,1." src="assets/portfolio/analysis.gif" width="100%">
+</picture>
+
+Источники чисел: [`artifacts/metrics.json`](https://github.com/TimoJR3/Churn-Risk-Model-Monitoring-Lab/blob/main/artifacts/metrics.json), [`artifacts/feature_importance.csv`](https://github.com/TimoJR3/Churn-Risk-Model-Monitoring-Lab/blob/main/artifacts/feature_importance.csv), [`artifacts/psi_train_vs_validation.csv`](https://github.com/TimoJR3/Churn-Risk-Model-Monitoring-Lab/blob/main/artifacts/psi_train_vs_validation.csv). Метрики воспроизводятся командой `python -m app.ml.training`, PSI — `python -m app.monitoring.split_report`.
 
 ## Как устроено
+
+[![CI](https://github.com/TimoJR3/Churn-Risk-Model-Monitoring-Lab/actions/workflows/ci.yml/badge.svg)](https://github.com/TimoJR3/Churn-Risk-Model-Monitoring-Lab/actions/workflows/ci.yml)
+
+**Стек:** Python 3.11, pandas, scikit-learn, FastAPI, PostgreSQL, Streamlit, Docker Compose, pytest, Ruff, GitHub Actions.
+
+API поддерживает одиночные и пакетные прогнозы. Результаты сохраняются
+в PostgreSQL, а мониторинг дрейфа признаков использует PSI.
 
 ```text
 синтетические данные -> preprocessing -> обучение (StratifiedKFold) -> artifacts
@@ -39,9 +73,7 @@
 - В журнал прогнозов пишется хеш `user_id`, а не сам идентификатор.
 - PSI: `stable` < 0,1 ≤ `warning` < 0,25 ≤ `drift`.
 
-Подробнее: [архитектура](docs/architecture.md), [карточка модели](docs/model_card.md), [мониторинг](docs/monitoring.md), [примеры API](docs/api_examples.md), [EDA](docs/eda_report.md), [словарь данных](docs/data_dictionary.md), [сценарий демо](docs/demo_script.md).
-
-![Метаданные и метрики модели в дашборде](docs/images/dashboard-model.jpg)
+Подробнее: [архитектура](https://github.com/TimoJR3/Churn-Risk-Model-Monitoring-Lab/blob/main/docs/architecture.md), [карточка модели](https://github.com/TimoJR3/Churn-Risk-Model-Monitoring-Lab/blob/main/docs/model_card.md), [мониторинг](https://github.com/TimoJR3/Churn-Risk-Model-Monitoring-Lab/blob/main/docs/monitoring.md), [примеры API](https://github.com/TimoJR3/Churn-Risk-Model-Monitoring-Lab/blob/main/docs/api_examples.md), [EDA](https://github.com/TimoJR3/Churn-Risk-Model-Monitoring-Lab/blob/main/docs/eda_report.md), [словарь данных](https://github.com/TimoJR3/Churn-Risk-Model-Monitoring-Lab/blob/main/docs/data_dictionary.md), [сценарий демо](https://github.com/TimoJR3/Churn-Risk-Model-Monitoring-Lab/blob/main/docs/demo_script.md).
 
 ## Запуск
 
